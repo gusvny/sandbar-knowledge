@@ -1,0 +1,104 @@
+# sandbar's own project declaration. Paths are relative to this file's real location.
+version = 1
+name = "sandbar"
+
+[[repositories]]
+id = "sandbar"
+branch = "main"
+mode = "fast-forward"
+
+[[repositories]]
+id = "sandbar-gateway"
+branch = "main"
+mode = "fast-forward"
+
+[[repositories]]
+id = "knowledge"
+branch = "main"
+mode = "fast-forward"
+
+[workflows.quickdev]
+definition = "builtin.quickdev"
+approve = "landing"
+
+[workflows.land-only]
+definition = "builtin.land-only"
+
+[workflows.merge]
+definition = "builtin.merge"
+approve = "landing"
+
+[[verifications]]
+id = "control-tests"
+repo = "sandbar"
+run = "./verify.sh"
+timeout = 1200
+description = "a test of the sandbar workspace fails, or the gate script itself cannot run"
+
+[[verifications]]
+id = "ui-events"
+repo = "sandbar"
+tool = "builtin.ui-events"
+timeout = 1800
+
+[[verifications]]
+id = "process-table"
+repo = "sandbar"
+tool = "builtin.process-table"
+timeout = 1200
+
+[[verifications]]
+id = "mac-sandbox"
+repo = "sandbar"
+tool = "builtin.mac-sandbox"
+timeout = 1200
+
+[[verifications]]
+id = "gateway-tests"
+repo = "sandbar-gateway"
+run = "cargo test --locked"
+description = "a test of the gateway fails, or its locked dependencies no longer resolve"
+
+[[verifications]]
+id = "no-secrets"
+tool = "builtin.no-secrets"
+repo = "*"
+
+[[verifications]]
+id = "no-comments"
+tool = "builtin.no-comments"
+repo = "*"
+
+[[verifications]]
+id = "frontmatter"
+tool = "builtin.frontmatter"
+repo = "knowledge"
+
+[roles.developer]
+prompt = "roles/developer.md"
+agent = "pi"
+model = "glm-5.4"
+permission = "workspace-write"
+
+# The conversational role: talks with a person in the main checkout and opens tasks on request.
+[roles.assistant]
+prompt = "roles/assistant.md"
+agent = "pi"
+model = "deepseek-v4-flash"
+permission = "workspace-write"
+
+# Adversarial review of a task's change against its spec; never edits.
+[roles.reviewer]
+agent = "pi"
+model = "deepseek-v4-flash"
+permission = "read-only"
+
+[bots]
+max_running_tasks = 3
+
+[sessions]
+role = "assistant"
+
+[[knowledges]]
+id = "user"
+path = "user"
